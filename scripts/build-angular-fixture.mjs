@@ -29,6 +29,8 @@ export async function buildFixture(config) {
   const context = {
     workspaceRoot: FIXTURE_ROOT,
     target: { project: 'fixture', target: 'build', configuration: config },
+    // @angular/build 22.3+ scopes its cache directory by builder name.
+    builder: { builderName: '@angular/build:application' },
     logger,
     getProjectMetadata: async () => ({ root: '', sourceRoot: 'src', projectType: 'application' }),
     addTeardown() {},
