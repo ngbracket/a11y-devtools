@@ -17,8 +17,8 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 - If you gate CI with `--baseline`, findings that were attributed to an
   `Ngbr*` component now carry your component's name, so they no longer match
   the baseline and show as new. Record the baseline again after upgrading, or
-  pass `--framework-prefixes Nb,Mat,Cdk,Mdc` (`frameworkPrefixes` in report
-  config) to keep the old attribution until you do.
+  pass `--framework-prefixes Nb,Mat,Cdk,Mdc` (`frameworkPrefixes` in
+  `scanPages()`) to keep the old attribution until you do.
 
 ### Added
 
