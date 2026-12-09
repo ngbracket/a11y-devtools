@@ -257,7 +257,7 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
     opt.textContent = CORNER_LABEL[corner];
     cornerSelect.append(opt);
   }
-  cornerSelect.value = settings.corner;
+  cornerSelect.value = settings.corner ?? 'bottom-left';
   Object.assign(cornerSelect.style, selectStyle);
   cornerSelect.addEventListener('change', () => update({ corner: cornerSelect.value as PillPosition }));
 

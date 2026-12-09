@@ -16,8 +16,12 @@ export type MinImpact = NonNullable<Impact>;
 
 export interface DevtoolsSettings extends OverlayLayers {
   minImpact: MinImpact;
-  /** The corner the pill sits in, so it can be moved off a control it covers. */
-  corner: PillPosition;
+  /**
+   * The corner the pill sits in, so it can be moved off a control it covers.
+   * Optional so a settings object built before 0.22.0 still type-checks;
+   * the pill treats a missing corner as `'bottom-left'`.
+   */
+  corner?: PillPosition;
 }
 
 /** Corner choices for the pill, in menu order. */

@@ -66,9 +66,10 @@ export interface A11yDevtoolsOptions {
   tags?: string[];
   /**
    * Component-name prefixes treated as third-party UI primitives to walk past
-   * during attribution. Defaults to `Nb`/`Mat`/`Cdk`/`Mdc`. Add others (e.g.
-   * `Nz`/`Clr`/`Ion`) or pass `[]` to attribute to the immediate owner — useful
-   * when auditing a component library's own code.
+   * during attribution. Defaults to `Ngbr`/`Nb`/`Mat`/`Cdk`/`Mdc`. Add others
+   * (e.g. `Nz`/`Clr`/`Ion`), or pass a list without your own prefix, or `[]` to
+   * attribute to the immediate owner — useful when auditing a component
+   * library's own code.
    */
   frameworkPrefixes?: readonly string[];
   /**
@@ -101,7 +102,9 @@ export interface A11yDevtoolsOptions {
   enabled?: boolean;
   /**
    * Show the on/off pill. Default `'bottom-left'`; pass another corner to move
-   * it, or `false` to hide it (the shortcut still works).
+   * it, or `false` to hide it (the shortcut still works). Developers can also
+   * move it from the pill's menu (Corner); that choice is remembered in
+   * `localStorage` and wins over this default on reload.
    */
   pill?: PillPosition | false;
   /**
@@ -199,6 +202,9 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
       const destroyRef = inject(DestroyRef);
 
       const overlayView = overlay ? createOverlay() : undefined;
+      // The Focus preview card sits bottom-right; move it left when the pill does.
+      const axPanelSide = (corner: PillPosition | undefined): 'left' | 'right' =>
+        corner === 'bottom-right' ? 'left' : 'right';
 
       // On/off switch. Off = no scanning and nothing drawn, so it costs nothing
       // while hidden. The developer's last choice is remembered per origin.
@@ -208,6 +214,7 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
 
       // What's drawn: the app's defaults, overridden by the developer's menu choices.
       let settings = resolveSettings(defaultSettings, readStoredSettings(storage));
+      if (pill) overlayView?.setAxPanelSide(axPanelSide(settings.corner ?? pill));
 
       // The latest findings, kept so a settings change redraws without a rescan,
       // and the latest findings per route visited, for the downloadable report.
@@ -286,7 +293,10 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
 
       const setSettings = (next: DevtoolsSettings): void => {
         const previewTurnedOn = next.focusPreview && !settings.focusPreview;
-        if (next.corner !== settings.corner) pillView?.setPosition(next.corner);
+        if (next.corner && next.corner !== settings.corner) {
+          pillView?.setPosition(next.corner);
+          overlayView?.setAxPanelSide(axPanelSide(next.corner));
+        }
         settings = next;
         writeStoredSettings(storage, settings, defaultSettings);
         draw();
@@ -316,8 +326,9 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
             enabled,
             onToggle: setEnabled,
             shortcut,
-            // A corner picked from the menu wins over the configured one.
-            position: settings.corner,
+            // A corner picked from the menu wins over the configured one. Without
+            // the overlay there's no menu to move it back, so use the option.
+            position: overlayView ? (settings.corner ?? pill) : pill,
             menu: overlayView
               ? {
                   settings,

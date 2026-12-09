@@ -88,6 +88,8 @@ export interface A11yOverlay {
    * the panel header — never as verbatim screen-reader output.
    */
   renderAxPanel(data: AxPanelData | null): void;
+  /** Put the Focus preview card in the bottom-left or bottom-right corner. Default right. */
+  setAxPanelSide(side: 'left' | 'right'): void;
   /** Remove all highlights but keep the overlay live. */
   clear(): void;
   /** Remove the tab-order layer but keep the overlay live. */
@@ -309,7 +311,12 @@ export function createOverlay(options: OverlayOptions = {}): A11yOverlay {
     container.remove();
   }
 
-  return { render, renderTabOrder, renderAxPanel, clear, clearTabOrder, destroy };
+  function setAxPanelSide(side: 'left' | 'right'): void {
+    axPanel.style.left = side === 'left' ? '12px' : '';
+    axPanel.style.right = side === 'right' ? '12px' : '';
+  }
+
+  return { render, renderTabOrder, renderAxPanel, setAxPanelSide, clear, clearTabOrder, destroy };
 }
 
 /** The rows of the Focus preview panel, honesty header first. */

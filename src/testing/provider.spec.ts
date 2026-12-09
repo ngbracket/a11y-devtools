@@ -317,6 +317,47 @@ describe('provideA11yDevtools', () => {
     expect(localStorage.getItem(SETTINGS_STORAGE_KEY)).toBeNull();
   });
 
+  it('moves the Focus preview card to the left while the pill is bottom-right', async () => {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ corner: 'bottom-right' }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideA11yDevtools({ root: () => host, logger: makeLogger(), debounceMs: 0, overlay: true }),
+      ],
+    });
+    const fixture = TestBed.createComponent(AppComponent);
+    host.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+
+    const card = (): HTMLElement =>
+      [...document.querySelectorAll<HTMLElement>('div')].find(
+        (d) => d.style.position === 'fixed' && d.style.maxWidth === '320px',
+      )!;
+    expect([card().style.left, card().style.right]).toEqual(['12px', '']);
+
+    const menuId = document.querySelector('button[aria-label="a11y devtools settings"]')!.getAttribute('aria-controls')!;
+    const corner = document.getElementById(menuId)!.querySelector<HTMLSelectElement>('select[id$="-corner"]')!;
+    corner.value = 'top-left';
+    corner.dispatchEvent(new Event('change'));
+    expect([card().style.left, card().style.right]).toEqual(['', '12px']);
+  });
+
+  it('ignores a remembered corner when there is no overlay (and so no menu to move it back)', async () => {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ corner: 'top-right' }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideA11yDevtools({ root: () => host, logger: makeLogger(), debounceMs: 0, pill: 'bottom-left' }),
+      ],
+    });
+    const fixture = TestBed.createComponent(AppComponent);
+    host.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+
+    const region = pill()!.closest<HTMLElement>('[role="region"]')!;
+    expect([region.style.bottom, region.style.left]).toEqual(['12px', '12px']);
+  });
+
   it('filters highlights by the minimum severity chosen in the menu', async () => {
     // A role="button" that can't be focused is a serious keyboard finding,
     // next to the fixture's critical image-alt.

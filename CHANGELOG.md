@@ -14,13 +14,21 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   component was named and the app had to add the prefix by hand. To scan a
   component library's own code, pass a list without its prefix, or `[]` to
   attribute every finding to its immediate owner.
+- If you gate CI with `--baseline`, findings that were attributed to an
+  `Ngbr*` component now carry your component's name, so they no longer match
+  the baseline and show as new. Record the baseline again after upgrading, or
+  pass `--framework-prefixes Nb,Mat,Cdk,Mdc` (`frameworkPrefixes` in report
+  config) to keep the old attribution until you do.
 
 ### Added
 
 - The pill's menu has a Corner setting, so you can move the pill off a
   control it covers, such as a sidebar's collapse button in the bottom-left
   corner. The choice is remembered with the other menu settings and wins over
-  the `pill` option.
+  the `pill` option. With the pill bottom-right, the Focus preview card moves
+  to the bottom-left so the two don't overlap. Without the overlay there is
+  no menu, so the `pill` option applies. `DevtoolsSettings` has a new optional
+  `corner` field.
 
 ## 0.21.0
 
