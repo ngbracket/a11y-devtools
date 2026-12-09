@@ -19,7 +19,7 @@ Part of the `@ngbracket` Angular tooling family.
 ## Features
 
 - Component attribution: every finding names the Angular component to fix. It skips
-  past UI-library components (Material, CDK, Nebular and others) to yours, using
+  past UI-library components (NgBracket, Material, CDK, Nebular and others) to yours, using
   Angular's documented dev debug API (`window.ng`).
 - In-app provider: rescans each time the app settles, logs findings grouped by
   component, and can draw an overlay on the page. Turn it on and off with the

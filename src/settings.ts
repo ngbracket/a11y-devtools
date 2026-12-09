@@ -1,4 +1,5 @@
 import type { A11yFinding, Impact } from './scan.js';
+import type { PillPosition } from './toggle.js';
 
 /** What the overlay draws. Each can be switched from the pill's menu. */
 export interface OverlayLayers {
@@ -15,7 +16,12 @@ export type MinImpact = NonNullable<Impact>;
 
 export interface DevtoolsSettings extends OverlayLayers {
   minImpact: MinImpact;
+  /** The corner the pill sits in, so it can be moved off a control it covers. */
+  corner: PillPosition;
 }
+
+/** Corner choices for the pill, in menu order. */
+export const CORNERS: readonly PillPosition[] = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
 
 /** `localStorage` key for a developer's own menu choices (only what they changed). */
 export const SETTINGS_STORAGE_KEY = 'ngbr-a11y-devtools:settings';
@@ -81,6 +87,7 @@ export function resolveSettings(
     if (typeof stored[key] === 'boolean') out[key] = stored[key];
   }
   if (stored.minImpact && stored.minImpact in IMPACT_RANK) out.minImpact = stored.minImpact;
+  if (stored.corner && CORNERS.includes(stored.corner)) out.corner = stored.corner;
   return out;
 }
 

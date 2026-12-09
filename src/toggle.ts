@@ -12,6 +12,11 @@ export const TOGGLE_STORAGE_KEY = 'ngbr-a11y-devtools';
 /** Where the on/off pill sits in the viewport. */
 export type PillPosition = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
 
+/** The two sides of the viewport a corner touches. */
+function cornerSides(corner: PillPosition): ['top' | 'bottom', 'left' | 'right'] {
+  return corner.split('-') as ['top' | 'bottom', 'left' | 'right'];
+}
+
 /** A parsed shortcut such as `Alt+Shift+A`. */
 export interface Shortcut {
   alt: boolean;
@@ -138,6 +143,8 @@ export interface TogglePill {
   setEnabled(enabled: boolean): void;
   /** Update the count badge and the menu's issue and page counts. */
   setStatus(status: PillStatus): void;
+  /** Move the pill (and the way its menu opens) to another corner. */
+  setPosition(position: PillPosition): void;
   destroy(): void;
 }
 
@@ -158,7 +165,7 @@ let nextBadgeId = 0;
 export function createTogglePill(options: TogglePillOptions): TogglePill {
   const doc = options.document ?? document;
   const position = options.position ?? 'bottom-left';
-  const [vertical, horizontal] = position.split('-') as ['top' | 'bottom', 'left' | 'right'];
+  const [vertical, horizontal] = cornerSides(position);
 
   const button = doc.createElement('button');
   button.type = 'button';
@@ -281,8 +288,6 @@ export function createTogglePill(options: TogglePillOptions): TogglePill {
   group.setAttribute('aria-label', 'Accessibility developer tools');
   Object.assign(group.style, {
     position: 'fixed',
-    [vertical]: '12px',
-    [horizontal]: '12px',
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
@@ -292,6 +297,17 @@ export function createTogglePill(options: TogglePillOptions): TogglePill {
     ? createPillMenu(doc, { ...options.menu, opensUp: vertical === 'bottom', alignLeft: horizontal === 'left' })
     : undefined;
   if (menu) group.append(menu.button, menu.panel);
+  const placeGroup = (corner: PillPosition): void => {
+    const [v, h] = cornerSides(corner);
+    Object.assign(group.style, {
+      top: v === 'top' ? '12px' : '',
+      bottom: v === 'bottom' ? '12px' : '',
+      left: h === 'left' ? '12px' : '',
+      right: h === 'right' ? '12px' : '',
+    });
+    menu?.setPlacement(v === 'bottom', h === 'left');
+  };
+  placeGroup(position);
   layer.appendChild(group);
   doc.body.appendChild(layer);
   const releaseTopLayer = keepInTopLayer(layer, { document: doc });
@@ -303,6 +319,7 @@ export function createTogglePill(options: TogglePillOptions): TogglePill {
       renderBadge();
       menu?.setStatus(next);
     },
+    setPosition: placeGroup,
     destroy: () => {
       menu?.destroy();
       releaseTopLayer();

@@ -187,6 +187,7 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
     tabOrder: layers.tabOrder ?? keyboard,
     focusPreview: layers.focusPreview ?? keyboard,
     minImpact,
+    corner: pill || 'bottom-left',
   };
   const axe: AxeRunOptions | undefined = tags
     ? { runOnly: { type: 'tag', values: tags } }
@@ -285,6 +286,7 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
 
       const setSettings = (next: DevtoolsSettings): void => {
         const previewTurnedOn = next.focusPreview && !settings.focusPreview;
+        if (next.corner !== settings.corner) pillView?.setPosition(next.corner);
         settings = next;
         writeStoredSettings(storage, settings, defaultSettings);
         draw();
@@ -314,7 +316,8 @@ function devtoolsProviders(options: A11yDevtoolsOptions): EnvironmentProviders {
             enabled,
             onToggle: setEnabled,
             shortcut,
-            position: pill,
+            // A corner picked from the menu wins over the configured one.
+            position: settings.corner,
             menu: overlayView
               ? {
                   settings,

@@ -287,6 +287,36 @@ describe('provideA11yDevtools', () => {
     });
   });
 
+  it('starts the pill in a remembered corner, and a menu change moves it and is remembered', async () => {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ corner: 'top-right' }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideA11yDevtools({ root: () => host, logger: makeLogger(), debounceMs: 0, overlay: true, pill: 'bottom-left' }),
+      ],
+    });
+    const fixture = TestBed.createComponent(AppComponent);
+    host.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+
+    const region = pill()!.closest<HTMLElement>('[role="region"]')!;
+    // The remembered corner wins over the configured bottom-left.
+    expect([region.style.top, region.style.right]).toEqual(['12px', '12px']);
+
+    const menuId = document.querySelector('button[aria-label="a11y devtools settings"]')!.getAttribute('aria-controls')!;
+    const corner = document.getElementById(menuId)!.querySelector<HTMLSelectElement>('select[id$="-corner"]')!;
+    expect(corner.value).toBe('top-right');
+    corner.value = 'bottom-right';
+    corner.dispatchEvent(new Event('change'));
+    expect([region.style.bottom, region.style.right, region.style.top]).toEqual(['12px', '12px', '']);
+    expect(JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!)).toEqual({ corner: 'bottom-right' });
+
+    // Back to the configured corner: nothing left to remember.
+    corner.value = 'bottom-left';
+    corner.dispatchEvent(new Event('change'));
+    expect(localStorage.getItem(SETTINGS_STORAGE_KEY)).toBeNull();
+  });
+
   it('filters highlights by the minimum severity chosen in the menu', async () => {
     // A role="button" that can't be focused is a serious keyboard finding,
     // next to the fixture's critical image-alt.
