@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { appComponentFromPath, DEFAULT_FRAMEWORK_PREFIXES } from '../attribution';
 
 describe('appComponentFromPath + framework prefixes', () => {
-  it('walks past default primitives (Nb*/Mat*/Cdk*/Mdc*) to the app component', () => {
+  it('walks past default primitives (Ngbr*/Nb*/Mat*/Cdk*/Mdc*) to the app component', () => {
     expect(appComponentFromPath(['NbButtonComponent', 'HeaderComponent'])).toBe('HeaderComponent');
     expect(appComponentFromPath(['MatButton', 'CheckoutComponent'])).toBe('CheckoutComponent');
+    expect(appComponentFromPath(['NgbrSelect', 'ProposalEditor'])).toBe('ProposalEditor');
   });
 
   it('does not mistake a same-prefix app component for a primitive (CamelCase boundary)', () => {
@@ -12,8 +13,15 @@ describe('appComponentFromPath + framework prefixes', () => {
     expect(appComponentFromPath(['MatchListComponent'])).toBe('MatchListComponent');
   });
 
-  it('does not skip a component library you author (e.g. Ngbr*)', () => {
-    expect(appComponentFromPath(['NgbrCardComponent', 'AppComponent'])).toBe('NgbrCardComponent');
+  it('does not mistake an app component that merely starts with Ngbr (CamelCase boundary)', () => {
+    expect(appComponentFromPath(['NgbracketLogo', 'AppComponent'])).toBe('NgbracketLogo');
+  });
+
+  it('attributes to the library component itself when scanning its own code', () => {
+    // A component library's own repo passes its list without its prefix.
+    expect(appComponentFromPath(['NgbrCardComponent', 'DemoPage'], ['Mat', 'Cdk'])).toBe(
+      'NgbrCardComponent',
+    );
   });
 
   it('falls back to the immediate owner when the whole chain is primitives', () => {

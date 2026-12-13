@@ -73,9 +73,10 @@ export interface ScanPagesOptions {
   headed?: boolean;
   /**
    * Component-name prefixes treated as third-party UI primitives to walk past
-   * during attribution. Defaults to `Nb`/`Mat`/`Cdk`/`Mdc`; pass `[]` to
-   * attribute to the immediate owner — useful when scanning a component
-   * library's own code (so it blames the library component, not a demo wrapper).
+   * during attribution. Defaults to `Ngbr`/`Nb`/`Mat`/`Cdk`/`Mdc`; pass a list
+   * without your own prefix, or `[]` to attribute to the immediate owner —
+   * useful when scanning a component library's own code (so it blames the
+   * library component, not a demo wrapper).
    */
   frameworkPrefixes?: readonly string[];
   /**

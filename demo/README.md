@@ -31,8 +31,10 @@ providers: [
 
 On the `/login` page the tool runs an axe scan, finds the component that owns each
 violation, and draws them on the page. Here that's nine `region` and `landmark`
-findings, labelled `Login`, `NgbrPasswordField`, `NgbrLoginForm`, `NgbrAuthField`
-and `NgbrAuthDivider`:
+findings. The screenshot is from before 0.22.0, when they were labelled `Login`,
+`NgbrPasswordField`, `NgbrLoginForm`, `NgbrAuthField` and `NgbrAuthDivider`.
+From 0.22.0 NgBracket components are walked past like Material's, so the
+`Ngbr*` labels become `Login`, the app component that placed them:
 
 ![end-to-end in the admin console](e2e-admin-login.jpeg)
 

@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTogglePill, type TogglePill } from '../toggle';
 import type { DevtoolsSettings } from '../settings';
 
-const settings: DevtoolsSettings = { highlights: true, tabOrder: false, focusPreview: true, minImpact: 'minor' };
+const settings: DevtoolsSettings = {
+  highlights: true,
+  tabOrder: false,
+  focusPreview: true,
+  minImpact: 'minor',
+  corner: 'bottom-left',
+};
 
 describe('pill settings menu', () => {
   let pill: TogglePill | undefined;
@@ -69,6 +75,32 @@ describe('pill settings menu', () => {
     select.value = 'serious';
     select.dispatchEvent(new Event('change'));
     expect(onChange).toHaveBeenLastCalledWith({ ...settings, tabOrder: true, minImpact: 'serious' });
+  });
+
+  it('reports a corner change, and setPosition moves the pill and flips the panel', () => {
+    const onChange = vi.fn();
+    open({ onChange });
+    const region = menuButton().closest<HTMLElement>('[role="region"]')!;
+    expect([region.style.bottom, region.style.left, region.style.top, region.style.right]).toEqual(['12px', '12px', '', '']);
+    expect([panel().style.bottom, panel().style.left]).toEqual(['calc(100% + 8px)', '0px']);
+
+    const corner = panel().querySelector<HTMLSelectElement>('select[id$="-corner"]')!;
+    expect(panel().querySelector(`label[for="${corner.id}"]`)?.textContent).toBe('Corner');
+    expect([...corner.options].map((o) => o.textContent)).toEqual(['Bottom left', 'Bottom right', 'Top left', 'Top right']);
+    expect(corner.value).toBe('bottom-left');
+    corner.value = 'top-right';
+    corner.dispatchEvent(new Event('change'));
+    expect(onChange).toHaveBeenLastCalledWith({ ...settings, corner: 'top-right' });
+
+    pill!.setPosition('top-right');
+    expect([region.style.top, region.style.right, region.style.bottom, region.style.left]).toEqual(['12px', '12px', '', '']);
+    // At the top the panel opens below the pill, lined up with its right edge.
+    expect([panel().style.top, panel().style.right, panel().style.bottom, panel().style.left]).toEqual([
+      'calc(100% + 8px)',
+      '0px',
+      '',
+      '',
+    ]);
   });
 
   it('closes on Escape (focus back on the button) and on an outside click', () => {

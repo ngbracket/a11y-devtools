@@ -1,4 +1,5 @@
-import { IMPACTS, type DevtoolsSettings, type MinImpact } from './settings.js';
+import { CORNERS, IMPACTS, type DevtoolsSettings, type MinImpact } from './settings.js';
+import type { PillPosition } from './toggle.js';
 
 export interface PillMenuOptions {
   /** Current settings; the menu reflects them and reports changes. */
@@ -35,6 +36,8 @@ export interface PillMenu {
   /** The panel itself (a sibling of the button). */
   panel: HTMLElement;
   setStatus(status: PillMenuStatus): void;
+  /** Open the panel up or down, and align it left or right, to suit the pill's corner. */
+  setPlacement(opensUp: boolean, alignLeft: boolean): void;
   destroy(): void;
 }
 
@@ -43,6 +46,13 @@ const SEVERITY_LABEL: Record<MinImpact, string> = {
   moderate: 'Moderate and above',
   serious: 'Serious and above',
   critical: 'Critical only',
+};
+
+const CORNER_LABEL: Record<PillPosition, string> = {
+  'bottom-left': 'Bottom left',
+  'bottom-right': 'Bottom right',
+  'top-left': 'Top left',
+  'top-right': 'Top right',
 };
 
 const LAYER_LABEL: Record<'highlights' | 'tabOrder' | 'focusPreview', [string, string]> = {
@@ -87,8 +97,6 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
   panel.hidden = true;
   Object.assign(panel.style, {
     position: 'absolute',
-    [options.opensUp ? 'bottom' : 'top']: 'calc(100% + 8px)',
-    [options.alignLeft ? 'left' : 'right']: '0',
     width: '260px',
     padding: '10px 12px',
     borderRadius: '8px',
@@ -100,6 +108,16 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
     pointerEvents: 'auto',
     textAlign: 'left',
   });
+
+  const placePanel = (opensUp: boolean, alignLeft: boolean): void => {
+    Object.assign(panel.style, {
+      top: opensUp ? '' : 'calc(100% + 8px)',
+      bottom: opensUp ? 'calc(100% + 8px)' : '',
+      left: alignLeft ? '0' : '',
+      right: alignLeft ? '' : '0',
+    });
+  };
+  placePanel(!!options.opensUp, !!options.alignLeft);
 
   const muted = '#b9c0cc'; // 9.9:1 on the panel background
 
@@ -226,8 +244,36 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
   routes.hidden = true;
   routes.append(routesHeading, routesList);
 
+  // Where the pill sits, so it can be moved off an app control it covers.
+  const cornerLabel = doc.createElement('label');
+  cornerLabel.textContent = 'Corner';
+  Object.assign(cornerLabel.style, { display: 'block', fontWeight: '700', marginBottom: '4px' });
+  const cornerSelect = doc.createElement('select');
+  cornerSelect.id = `${id}-corner`;
+  cornerLabel.htmlFor = cornerSelect.id;
+  for (const corner of CORNERS) {
+    const opt = doc.createElement('option');
+    opt.value = corner;
+    opt.textContent = CORNER_LABEL[corner];
+    cornerSelect.append(opt);
+  }
+  cornerSelect.value = settings.corner ?? 'bottom-left';
+  Object.assign(cornerSelect.style, selectStyle);
+  cornerSelect.addEventListener('change', () => update({ corner: cornerSelect.value as PillPosition }));
+
   const componentControls = options.onComponentChange ? [componentLabel, componentSelect] : [];
-  panel.append(status, fieldset, severityLabel, select, ...componentControls, download, pagesNote, routes);
+  panel.append(
+    status,
+    fieldset,
+    severityLabel,
+    select,
+    ...componentControls,
+    cornerLabel,
+    cornerSelect,
+    download,
+    pagesNote,
+    routes,
+  );
 
   function update(patch: Partial<DevtoolsSettings>): void {
     settings = { ...settings, ...patch };
@@ -258,7 +304,7 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
   doc.addEventListener('pointerdown', onPointerDown, true);
 
   // Inline styles can't do :focus-visible; draw the rings from focus events.
-  for (const el of [button, download, select, componentSelect]) {
+  for (const el of [button, download, select, componentSelect, cornerSelect]) {
     el.addEventListener('focus', () => {
       if (el.matches(':focus-visible')) {
         el.style.outline = '2px solid #7ab8ff';
@@ -291,6 +337,7 @@ export function createPillMenu(doc: Document, options: PillMenuOptions): PillMen
       download.disabled = pages === 0;
       download.style.opacity = pages === 0 ? '0.6' : '1';
     },
+    setPlacement: placePanel,
     destroy() {
       doc.removeEventListener('pointerdown', onPointerDown, true);
     },

@@ -117,17 +117,16 @@ function nameOf(instance: unknown): string | null {
 }
 
 /**
- * Default component-name prefixes treated as third-party UI primitives (Nebular
- * `Nb*`, Angular Material `Mat*`, CDK `Cdk*`/`Mdc*`) whose violations are fixed
- * where the primitive is *used*, not inside the library — e.g. `<button nbButton>`
- * with no name is fixed in the component that placed it, not in Nebular.
- * Attribution walks past these to the app component. A component library you
- * author (e.g. `Ngbr*`) is deliberately absent: a bug in a component you ship is
- * fixed in that component. Override with the `frameworkPrefixes` option — add
- * `Nz`/`Clr`/`Ion`/`Tui` for other libraries, or pass `[]` to disable walking
- * (attribute to the immediate owner) when scanning a library's own code.
+ * Default component-name prefixes treated as third-party UI primitives (NgBracket
+ * `Ngbr*`, Nebular `Nb*`, Angular Material `Mat*`, CDK `Cdk*`/`Mdc*`) whose
+ * violations are fixed where the primitive is *used*, not inside the library —
+ * e.g. `<button nbButton>` with no name is fixed in the component that placed it,
+ * not in Nebular. Attribution walks past these to the app component. Override
+ * with the `frameworkPrefixes` option — add `Nz`/`Clr`/`Ion`/`Tui` for other
+ * libraries, or pass `[]` to disable walking (attribute to the immediate owner)
+ * when scanning a library's own code, such as a component library you author.
  */
-export const DEFAULT_FRAMEWORK_PREFIXES: readonly string[] = ['Nb', 'Mat', 'Cdk', 'Mdc'];
+export const DEFAULT_FRAMEWORK_PREFIXES: readonly string[] = ['Ngbr', 'Nb', 'Mat', 'Cdk', 'Mdc'];
 
 /**
  * True when `name` starts with one of `prefixes` at a CamelCase boundary, so

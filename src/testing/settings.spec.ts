@@ -13,7 +13,13 @@ import {
 } from '../settings';
 import type { A11yFinding } from '../scan';
 
-const defaults: DevtoolsSettings = { highlights: true, tabOrder: false, focusPreview: true, minImpact: 'minor' };
+const defaults: DevtoolsSettings = {
+  highlights: true,
+  tabOrder: false,
+  focusPreview: true,
+  minImpact: 'minor',
+  corner: 'bottom-left',
+};
 
 const finding = (impact: A11yFinding['impact']): A11yFinding => ({
   id: 'x',
@@ -54,7 +60,8 @@ describe('resolveSettings', () => {
       tabOrder: true,
       minImpact: 'serious',
     });
-    const junk = { highlights: 'no', minImpact: 'huge' } as unknown as Partial<DevtoolsSettings>;
+    expect(resolveSettings(defaults, { corner: 'top-right' }).corner).toBe('top-right');
+    const junk = { highlights: 'no', minImpact: 'huge', corner: 'middle' } as unknown as Partial<DevtoolsSettings>;
     expect(resolveSettings(defaults, junk)).toEqual(defaults);
   });
 });

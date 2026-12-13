@@ -55,7 +55,7 @@ Options:
   --framework-prefixes <list>
                      Comma-separated component-name prefixes to treat as
                      third-party UI primitives to walk past during attribution
-                     (default: Nb,Mat,Cdk,Mdc). e.g. Nb,Mat,Nz,Clr,Ion
+                     (default: Ngbr,Nb,Mat,Cdk,Mdc). e.g. Nb,Mat,Nz,Clr,Ion
   --no-skip-primitives
                      Attribute to the immediate owner (skip nothing) — use when
                      scanning a component library's own code
